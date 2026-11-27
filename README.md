@@ -1,100 +1,64 @@
 # 俄语视频制作技能 / Russian Video Skills
 
-8个可单独安装的本地AI助手技能，用于Premiere中的俄中字幕、手势定位、空白剪辑和HeyGen上传文件。当前安装与离线流程以Codex为验证对象；其他agent只有支持SKILL.md、本地工具及所需应用连接时才能使用，不保证所有聊天AI都能安装或控制PR。
+当前发布 **1.4.0 · 2026-11-27**，共 **10个可单独安装的技能**。本次同步8个本机技能：合并的两种模式分别发布，所以对应9个用户版；另保留已有佛法翻译技能。名称保持向后兼容，安装后使用下表的**用户版调用名**。
 
-当前发布：**1.3.0（2026-11-18）**。见[更新说明](CHANGELOG.md)和[本版离线验证](validation/release-1.3.0.json)。
+## 一句话安装
 
-## 直接对AI说
-
-安装全部8个：
+全部安装，复制给能访问本地文件的Codex：
 
 ```text
-请安装这个仓库skills目录里的全部8个技能到我的本地Codex技能目录：
-https://github.com/jingjing1982/premiere-russian-skills
-先检查已有同名技能，不覆盖我的修改；安装后检查依赖并告诉我可用状态。
-这次只安装，不操作Premiere工程。
+请按照 https://github.com/jingjing1982/premiere-russian-skills 的 INSTALL.md，
+将 package-manifest.json 中的全部技能安装到我的本地Codex。
+已有同名技能先比较，保留我的自定义配置，不盲目覆盖；检查依赖并逐项报告可用状态。
+这次只安装技能，不操作Premiere、不上传视频。
 ```
 
-只装CSV转换：
+只安装一个，例如上传表：
 
 ```text
-请安装这个技能到我的本地agent，并检查它需要的依赖：
-https://github.com/jingjing1982/premiere-russian-skills/tree/main/skills/heygen-bilingual-upload
-不要覆盖已有不同版本，不操作PR，不上传视频。
+请安装 https://github.com/jingjing1982/premiere-russian-skills/tree/main/skills/heygen-bilingual-upload
+到我的本地Codex。检查已有版本和依赖，不盲目覆盖我的修改；只安装，不操作PR或上传文件。
 ```
 
-链接交给AI后，它需要具备本地文件和安装工具权限；只在网页中聊天、不能访问本地文件的AI无法替你安装。
+更换最后的技能文件夹名称即可安装其他单项。安装和更新的具体命令见[INSTALL.md](INSTALL.md)。已有技能不会因仓库更新自动升级。安装器不会自动安装PR桥梁、修改其权限或运行制作任务。
 
 ## 技能目录
 
-| 功能 | 单独安装链接 |
-|---|---|
-| [按字幕间隙合并与手势对齐](skills/ru-srt-merge-by-gaps/SKILL.md) | [`ru-srt-merge-by-gaps`](https://github.com/jingjing1982/premiere-russian-skills/tree/main/skills/ru-srt-merge-by-gaps) |
-| [按说话轮次合并与手势对齐](skills/ru-srt-merge-by-speaker/SKILL.md) | [`ru-srt-merge-by-speaker`](https://github.com/jingjing1982/premiere-russian-skills/tree/main/skills/ru-srt-merge-by-speaker) |
-| [生成HeyGen上传CSV](skills/heygen-bilingual-upload/SKILL.md) | [`heygen-bilingual-upload`](https://github.com/jingjing1982/premiere-russian-skills/tree/main/skills/heygen-bilingual-upload) |
-| [调整俄语字幕换行](skills/premiere-ru-caption-layout/SKILL.md) | [`premiere-ru-caption-layout`](https://github.com/jingjing1982/premiere-russian-skills/tree/main/skills/premiere-ru-caption-layout) |
-| [上传前压缩长空白](skills/premiere-cap-subtitle-gaps/SKILL.md) | [`premiere-cap-subtitle-gaps`](https://github.com/jingjing1982/premiere-russian-skills/tree/main/skills/premiere-cap-subtitle-gaps) |
-| [成片自然停顿整理](skills/premiere-natural-pause-trim/SKILL.md) | [`premiere-natural-pause-trim`](https://github.com/jingjing1982/premiere-russian-skills/tree/main/skills/premiere-natural-pause-trim) |
-| [讲座观众与翻译分轨](skills/premiere-lecture-track-sort/SKILL.md) | [`premiere-lecture-track-sort`](https://github.com/jingjing1982/premiere-russian-skills/tree/main/skills/premiere-lecture-track-sort) |
-| [中文佛法字幕翻译为俄中双语](skills/buddhist-ru-subtitles/SKILL.md) | [`buddhist-ru-subtitles`](https://github.com/jingjing1982/premiere-russian-skills/tree/main/skills/buddhist-ru-subtitles) |
+|功能|用户版调用名/单项入口|本机自用版对应名|
+|---|---|---|
+|观众/翻译分轨|[`$premiere-lecture-track-sort`](skills/premiere-lecture-track-sort/SKILL.md)|premiere-lecture-track-sort|
+|语义动作、互动及插入画面打点|[`$premiere-semantic-gesture-markers`](skills/premiere-semantic-gesture-markers/SKILL.md)|premiere-semantic-gesture-markers|
+|按字幕间隙合并|[`$ru-srt-merge-by-gaps`](skills/ru-srt-merge-by-gaps/SKILL.md)|premiere-ru-gesture-srt（间隙模式）|
+|按说话轮次合并|[`$ru-srt-merge-by-speaker`](skills/ru-srt-merge-by-speaker/SKILL.md)|premiere-ru-gesture-srt（轮次模式）|
+|HeyGen CSV及分部逐句参考SRT|[`$heygen-bilingual-upload`](skills/heygen-bilingual-upload/SKILL.md)|heygen-ru-upload-csv|
+|上传前长空白缩至10秒|[`$premiere-cap-subtitle-gaps`](skills/premiere-cap-subtitle-gaps/SKILL.md)|premiere-merged-gap-cap|
+|成片自然气口整理|[`$premiere-natural-pause-trim`](skills/premiere-natural-pause-trim/SKILL.md)|premiere-caption-gap-trim|
+|俄语屏幕字幕换行|[`$premiere-ru-caption-layout`](skills/premiere-ru-caption-layout/SKILL.md)|premiere-russian-caption-reflow|
+|讲话音量平衡|[`$premiere-speech-level-balance`](skills/premiere-speech-level-balance/SKILL.md)|premiere-speech-level-balance|
+|中文佛法字幕翻译（保留现有版）|[`$buddhist-ru-subtitles`](skills/buddhist-ru-subtitles/SKILL.md)|buddhist-ru-subtitles|
 
-每个文件夹均包含自己的脚本和参考文件，不依赖另外一个技能的安装位置。使用时在AI中调用对应的`$技能名称`，再说明文件或序列。
+每个技能自带所需脚本和参考文件，单独安装不依赖其他技能的安装路径。两种合并模式除**区间划分**不同，其余锚点、计时、保真和无重叠规则相同。
 
-## 给安装助手
+## 制作顺序与时间版本
 
-如果当前Codex已有skill-installer，使用其GitHub安装入口：仓库`jingjing1982/premiere-russian-skills`，路径为上表的`skills/技能名称`；支持一次提供多个path。安装后只检查依赖，不自动接续制作任务。
+翻译逐句字幕 → 如需分轨 → 候选打点并人工审核 → 选一种合并方式 → 审核定位并调整视频 → 如需压缩长空白 → **获取剪后最新SRT及对应视频** → 上传视频至HeyGen并下载各视频Excel → 生成CSV及每部原始逐句参考SRT。
 
-也可以先下载仓库，再运行：
+CSV使用每个视频的局部时间；原始逐句参考SRT按对应上传内容分部，保留原稿编号和时间，仅供查阅。不要将参考稿当成已与剪后视频同步的字幕。生成后的实际音视频可整理自然气口、平衡讲话音量；屏幕逐句字幕再处理换行。只请求某阶段就只做该阶段。
 
-```text
-python install.py
-```
+## 默认值与自定义
 
-只安装指定项：
+俄语计时默认5.2音节/秒、每条最多90秒，不另加停顿；这是估算模型，不保证实际配音逐词同步。红点对应原cue作为段首，优先原cue开始，间隙中取后条。无锚区间优先讲话开头；不足仅允许有限顺延且报告，不能跨区间/人声边界、连锁挪点、超尾或输出重叠。
 
-```text
-python install.py --skills heygen-bilingual-upload premiere-ru-caption-layout
-```
+固定空白默认10秒、内部两端各5秒；片尾10秒、片头不动。自然气口不套0.78秒，优先本片已确认接缝，其次正常句末较短参考并听审。换行默认最多两行、尾行优先3词，不缩字体；讲话音量默认balance模式、-20 LUFS作为可调起点。各技能assets/defaults.json及执行说明列出可支持值。
 
-安装器默认写入当前用户的Codex技能目录；`--destination`可指定经用户确认的其他agent技能目录。安装器验证包内脚本摘要，同名不同版本会停止而非覆盖；它不会设置其他agent的发现机制，也不会安装PR桥梁。
+可直接在任务中说“本次速度改为5.0、每条上限80秒，其他规则保持”。助手必须记录实际值，仅使用已实现参数；永久默认改动须明确提出。保真、不跨说话人、无重叠和原文件不覆盖等交付要求不能悄悄取消。升级先比较个人配置。
 
-Python 3.11+；CSV需要openpyxl，换行测量需要Pillow，各技能requirements.txt列出依赖。请在当前agent可用的隔离环境安装。需要媒体分析时还需ffmpeg/ffprobe或已有等价能力。
+## 环境与真实支持范围
 
-## Premiere前置条件
+Python 3.11+，各项requirements.txt声明Python依赖；CSV需openpyxl，字体测量需Pillow。音视频分析及音量处理需FFmpeg/FFprobe；标记模拟测试及部分分轨测试需Node。请在当前助手可用的环境安装依赖；运行preflight只检查离线条件。
 
-字幕翻译和CSV转换不依赖PR连接。PR任务需本机已有可用的Premiere控制连接；本仓库没有私人桥梁、令牌、签名文件或用户工程。运行preflight不等于PR写入能力通过，须按对应技能核实当前工程、版本及接口。
+PR任务需当前电脑已有可用控制连接。仓库不分发作者的桥梁、令牌、私人工程或媒体。未知结构必须先核查，不通过放宽保护硬做。分轨执行器仅支持其文档列出的25/50fps、1倍速、标准文件、一对一链接等结构；剪空白适配器限制简单连续V1/A1结构。标记依赖可用ExtendScript原生接口；区间写入须在当前PR/桥梁组合首次验证。其他结构可只交分析，不能宣称已执行。
 
-空白剪辑适配器目前限制为已核实的简单连续1倍速V1/A1及一对一链接。未知结构停止并报告；本发布没有跨电脑的PR实际剪辑/渲染验收。字体宽度计算不等于真实PR画面通过。
+本次为离线回归、真实合成文件转换和隔离安装验证，**没有在其他电脑执行PR剪辑、打点、渲染或试听验收**。字体拟合不等于PR显示通过，数字声音检测不等于听感通过。详细范围见[验证与兼容性](验证与兼容性.md)及[本版记录](validation/release-1.4.0.json)。
 
-分轨技能另支持标准文件、25/50fps、1倍速、一视频一音频链接及无叠层结构；含画面或声音重叠、转场、嵌套等不直接执行。分轨不依赖俄语，识别仍须具备实际画面与对应语言的声音判断能力。
-
-## 制作顺序
-
-中文字幕 → 佛法俄中字幕翻译 → 已有俄中字幕和已审核红点 → 选一种合并模式 → 人工审核并调整视频 → 如需，压缩长空白 → 取得剪后最新SRT及对应视频 → 上传视频到HeyGen、下载Excel → 生成CSV。
-
-生成后的音视频可再做自然停顿整理。俄语屏幕换行使用逐句字幕，不能把90秒配音长段当屏幕字幕。
-
-**剪辑改变时间线后，旧SRT不能继续用于上传。** 各阶段handoff记录检查文件版本；speaker不允许漏填，混入两人的条目须先核实。
-
-## 使用与验证
-
-- [中文使用说明](先读这里.md)
-- [验证与兼容性](验证与兼容性.md)
-- [离线测试摘要](validation/summary.json)
-- [原六项安装验证记录](validation/package-check.json)
-- [新增分轨与七项安装验证](validation/track-sort-release.json)
-
-合并计时技能默认俄语5.2音节/秒，不额外加停顿，每条最多90秒。它是规划估算，不保证生成后逐词口型同步。所有任务按实际已核验范围报告；不自动上传、付费生成或修改主体工程。
-
-佛法字幕翻译自带800项术语库及编辑规则，Python仅使用标准库。规则不等于所有出版物的统一标准；支持用户明确指定其他术语库。翻译不计算配音语速、不改原时间，格式检查不能替代全文语言审校。
-
-## 已安装用户更新
-
-```text
-请检查 https://github.com/jingjing1982/premiere-russian-skills 的最新版本，
-先比较我已安装的同名技能和自定义配置，备份需要替换的旧版，
-保留我的自定义改动后更新我选用的技能；发现实质冲突先说明。
-完成后验证安装和依赖，只更新技能，不操作PR工程。
-```
-
-安装器不会直接覆盖不同版本；助手须先比较、保留必要恢复来源并处理自定义文件，或将新版安装到单独检查目录。不要把“已推送GitHub”理解为其他用户的本地安装自动更新。
+[使用说明](先读这里.md) · [更新说明](CHANGELOG.md) · [安装说明](INSTALL.md)

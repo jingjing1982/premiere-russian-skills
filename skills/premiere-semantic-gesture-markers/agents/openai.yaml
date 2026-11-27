@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR音画同步事件锚点"
+  short_description: "筛选语义手势、互动回应、必要开场及插入画面，备份后批量添加可审核的红色候选点"
+  default_prompt: "使用 $premiere-semantic-gesture-markers 检查指定PR序列全片，筛选有必要保持音画同步的手势、互动回应、发言开场和PPT或介绍视频开端，避免无意义及重复打点，备份后批量添加红点并核验，交付逐点表、覆盖记录及待核查位置。"

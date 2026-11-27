@@ -16,11 +16,11 @@ def write_report(result,path):
       f"来源工程：{src.get('project',src.get('project_path','未记录'))}",f"来源SHA256：{src.get('source_sha256','未记录')}",
       f"序列UID：{src.get('sequence_uid','未记录')}；帧率：{fps or '未记录'}。",'',
       f"原字幕{sum(len(r['cue_ids']) for r in rows)}条 → 合并{len(rows)}条；说话轮次{len(result['turns'])}个；红点{len(result['anchors'])}个。",
-      f"{result['speed']}音节/秒，不另加停顿；每条原跨度及规划时长均不超过{result.get('max_duration_ms',90000)/1000:g}秒。每段首个红点优先，其余点只报告。",
+      f"{result['speed']}音节/秒，不另加停顿；每条原跨度及规划时长不超过{result.get('max_duration_ms',90000)/1000:g}秒。此报告仅用于显式旧词偏移模式。",
       '这是字幕和画面证据下的规划估算，没有实际俄语生成音频的逐词时间验证，不代表口型已精确同步。',
       '字幕按原文顺序逐条合并；未改PR、原字幕或红点。存在接缝/边界疑点时，SRT是核对稿，不是无冲突成片方案。','',
       '整份SRT无重叠已核验；首锚按当前确认的取舍定位，无锚点段必要时整体移动。','',
-      '说话轮次模式：整轮无红点时从原轮次末端倒排，余量优先集中在轮次前部；拆成多条仍连续。仅两侧固定锚点无法兼顾时保留集中接缝，报告偏差与位置。字幕位置调整不等于视频已经剪好。','',
+      '整轮无红点时优先从该人第一条源字幕起点向后连续排，不默认贴合说话结束；必要的无重叠调度移动须逐条报告。因90秒拆成多条仍连续；有固定锚点时保留已确认锚点约束。字幕位置调整不等于视频已经剪好。','',
       '## 无重叠排布调整','']
     for a in result.get('approved_anchor_shifts',[]):
         out.append(f"- 获准首锚取舍 {a['anchor_id']}：整段移动{span(a['shift_ms'])}，PR红点不改；确认依据：{a['authorization']}。最新偏差见逐点表。")
@@ -34,7 +34,7 @@ def write_report(result,path):
         a=lookup[j['before_group']];b=lookup[j['after_group']]
         out.append(f"|{a['group']}→{b['group']}|{fmt(a['end_ms'])} → {fmt(b['start_ms'])}|{span(j['gap_ms'])}|{'是' if j['same_turn'] else '否'}|")
     if not problems:out.append('|无||||')
-    out+=['','同轮次正空隙来自按本次语速计算的俄语比对应原画面短、各首锚又分别固定。不能同时保证这些锚点、固定语速和全程无缝；本稿按你选定的首锚优先保留。','',
+    out+=['','同轮次正空隙来自按5.2计算的俄语比对应原画面短、各首锚又分别固定。不能同时保证这些锚点、固定语速和全程无缝；本稿按你选定的首锚优先保留。','',
       '## 源轮次边界及其他异常','']
     labels={'before_turn_source_start':'早于该说话轮次原字幕开始','after_turn_source_end':'晚于该说话轮次原字幕结束','negative_start':'负起点','video_overflow':'超出视频末尾','sentence_split_at_cue_boundary':'过长整句在原cue边界分组'}
     for x in result['boundary_issues']:out.append(f"- 第{x['group']}条：{labels[x['type']]}，{span(x.get('ms',0))}。")
@@ -50,7 +50,7 @@ def write_report(result,path):
         out.append(f"- {a['id']}：{a['evidence']}。对齐基准：{a['alignment_basis']}。单独对准此点：第{a['group']}条起止 {fmt(a['alternative_start_ms'])}—{fmt(a['alternative_end_ms'])}；整条移动 {span(a['shift_ms'])}。")
     out+=['','## 手动定位方法','',
       '调整前先复制序列或留备份。整条字幕移动会改变该条内所有词的预计位置；对准次锚会失去原首锚对齐，并可能影响相邻接缝。只拉长末尾不能确定某个内部词的实际发音位置。',
-      '按上表给出的替代起止整体平移字幕并保持时长，再检查前后空隙/重叠。若已经生成HeyGen音频，应先找到目标俄语词实际发音时刻：移动量＝红点时刻－实际词时刻；这是实际校准，不再依赖音节估算。',
+      '按上表给出的替代起止整体平移字幕并保持时长，再检查前后空隙/重叠。若已经生成HeyGen音频，应先找到目标俄语词实际发音时刻：移动量＝红点时刻－实际词时刻；这是实际校准，不再依赖5.2估算。',
       '换人处不能把重叠的两条简单合并。没有用户决定，不自动提速、删句、移动红点或剪视频。','',
       '## 全部分组','',
       '|条目／说话人|原cue|源起止|新起止|新起止PR帧码|音节／时长|','|---|---|---|---|---|---|']

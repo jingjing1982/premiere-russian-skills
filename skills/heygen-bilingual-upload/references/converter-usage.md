@@ -1,7 +1,3 @@
-# 用户版入口优先
-
-常规最终交付用scripts/upload_checked.py，它先核对handoff。下列srt_to_heygen_csv.py是其底层引擎，也用于speaker筛查和分部覆盖检查。不得因为底层命令可以单独运行就跳过版本/视频来源核对。
-
 # 统一转换与独立验收
 
 ## 先筛查跨speaker正文
@@ -54,6 +50,21 @@ python scripts/srt_to_heygen_csv.py final.srt part2.csv --template-xlsx part2.xl
 
 分部覆盖、正文和源时间以原SRT为准；Excel时段按该部视频的局部时间使用。每一部先通过验收，再发布输出。程序不覆盖已有文件；发现源cue跨界、分部漏项或重复时拒绝生成，不修改源文件。
 
+“不重新分段”指不拆合cue、不重算句意或语速，不禁止按用户给定视频边界将完整cue分配到不同CSV。各CSV统一减本段视频入点；不要再减本段第一条字幕开始时间。帧时码只按该视频已核实帧率换算；明确是前段末帧时才取下一帧，不能把出点显示惯例无条件套在用户给定切分边界上。
+
 `--verify-only`不修改任何文件，检查已落盘CSV，不相信生成器自己写的“通过”记录。空speaker、Excel没有的编号、Excel有但时段不符的编号、正文/时间/notes改变和行数改变均失败。
 
 验收报告记录逐条speaker、情况4/5列表、来源摘要和偏移。格式校验通过不等于HeyGen接受上传，也不保证Excel的说话人识别正确。
+
+## 同时交付原始逐句SRT参考稿
+
+对每份演讲、问答等原始来源，找到对应的**原始逐句双语SRT**，先核实它与最终合并稿的全部中俄正文相符。**每个上传视频的CSV都配一份相同内容范围的逐句SRT**。原稿时间和上传视频时间不一致时仍保留原稿时间，文件名明确标注“原时间参考”；它用于查阅，不用于按上传视频直接贴字幕。第二部的CSV偏移不减到逐句原稿上。
+
+```text
+python scripts/companion_original_srt.py --merged-srt 演讲上传前.srt --original-srt 演讲原始逐句.srt --parts-manifest parts.json --part-output 演讲1_原始逐句_原时间参考.srt --part-output 演讲2_原始逐句_原时间参考.srt
+python scripts/companion_original_srt.py --merged-srt 演讲上传前.srt --original-srt 演讲原始逐句.srt --parts-manifest parts.json --part-output 演讲1_原始逐句_原时间参考.srt --part-output 演讲2_原始逐句_原时间参考.srt --verify-only
+```
+
+单个视频的问答可使用`--output 问答_原始逐句_原时间参考.srt`，同样再执行`--verify-only`。脚本只忽略**比对时**的空白差异；分部时按中俄正文共同边界选取完整原cue，保持原编号、正文、时间和cue内部字节，并核验各部对原稿恰好覆盖一次。边界落在原cue内部或中俄实质文字不对应时停止该参考稿交付，不能从合并稿虚构逐句切分。
+
+原稿仅多出本次上传未采用的片头／片尾，且用户要求按上传内容选取逐句稿时，可为上述生成和回读命令同时添加`--select-matching-content`。工具仅接受中俄两种正文共同唯一定位到一个连续完整原cue范围；报告`full_original_cues`、`source_cues_outside_upload_content`以及原稿/所选稿摘要。多个匹配、截断原cue或内部改删不能通过，不覆盖源稿。各上传分部对**所选上传内容范围**仍恰好覆盖一次，源稿之外的未上传内容列为排除项。

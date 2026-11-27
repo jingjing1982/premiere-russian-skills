@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR 讲话音量平衡"
+  short_description: "批量平衡演讲和问答的忽大忽小与短词突响，保留音画字幕时间并核验独立预览"
+  default_prompt: "使用 $premiere-speech-level-balance 平衡当前指定序列的讲话音量，并在独立预览中核验短词突响和音画同步。"

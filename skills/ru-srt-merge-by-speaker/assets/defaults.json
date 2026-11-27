@@ -5,6 +5,6 @@
   "speed": 5.2,
   "max_duration_ms": 90000,
   "extra_pause_ms": 0,
-  "anchor_tolerance_ms": 2000,
-  "mode": "speaker_first_anchor"
+  "mode": "anchor_cue_start",
+  "partition_mode": "speaker_turns"
 }

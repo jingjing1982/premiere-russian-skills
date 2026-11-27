@@ -1,0 +1,15 @@
+{
+  "marker_mode": "point",
+  "color": "red",
+  "coarse_visual_interval_seconds": [
+    1,
+    2
+  ],
+  "detail_visual_interval_seconds": [
+    0.1,
+    0.2
+  ],
+  "candidate_quota": null,
+  "sampling_guarantees_complete_recognition": false,
+  "overwrite_existing_markers": false
+}

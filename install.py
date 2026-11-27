@@ -35,6 +35,8 @@ def install(package,destination,names=None):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--destination',default=str(Path(os.environ.get('CODEX_HOME',Path.home()/'.codex'))/'skills'))
-    p.add_argument('--skills',nargs='+');a=p.parse_args()
+    selection=p.add_mutually_exclusive_group()
+    selection.add_argument('--all',action='store_true',help='Install all skills listed in package-manifest.json')
+    selection.add_argument('--skills',nargs='+');a=p.parse_args()
     print(json.dumps(install(Path(__file__).resolve().parent,a.destination,a.skills),ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

@@ -1,0 +1,8 @@
+{
+  "mode": "balance",
+  "sample_rate": 48000,
+  "target_lufs": -20,
+  "max_boost_db": 9,
+  "frame_tolerance_seconds": 0.02,
+  "overwrite_sources": false
+}

@@ -20,13 +20,37 @@ def validate_source(source,plan,mode):
             ru=' '.join(lines[:n]);zh=' '.join(lines[n:])
         flat=lambda s:s.replace('\r\n','\n').replace('\r','\n').replace('\n',' ')
         if (flat(ru),flat(zh))!=(b['ru'],b['zh']):raise ValueError('Plan text differs from independent source')
+    if p.get('mode')=='anchor_cue_start':
+        expected='subtitle_gaps' if mode=='gaps' else 'speaker_turns'
+        if p.get('partition_mode')!=expected:raise ValueError('Explicit partition_mode does not match this skill')
+        if not isinstance(p.get('video_end_ms'),int) or p['video_end_ms']<=0:raise ValueError('Verified video tail required')
+        cmap={c['id']:c for c in p['cues']}
+        for turn in p['turns']:
+            cs=[cmap[c] for c in turn['cue_ids']]
+            if mode=='gaps' and any(b['start_ms']>a['end_ms'] for a,b in zip(cs,cs[1:])):
+                raise ValueError('Subtitle gap must separate intervals')
+        # Source-derived upper bounds, not user-authored self-verification.
+        p['partition_end_ms']={turn['id']:(cmap[p['turns'][i+1]['cue_ids'][0]]['start_ms'] if i+1<len(p['turns']) else p['video_end_ms']) for i,turn in enumerate(p['turns'])}
+        return p
+    if p.get('mode')=='anchor_cue_start':
+        expected='subtitle_gaps' if mode=='gaps' else 'speaker_turns'
+        if p.get('partition_mode')!=expected:raise ValueError('Explicit partition_mode does not match this skill')
+        if not isinstance(p.get('video_end_ms'),int) or p['video_end_ms']<=0:raise ValueError('Verified video tail required')
+        cmap={c['id']:c for c in p['cues']}
+        for turn in p['turns']:
+            cs=[cmap[c] for c in turn['cue_ids']]
+            if mode=='gaps' and any(b['start_ms']>a['end_ms'] for a,b in zip(cs,cs[1:])):
+                raise ValueError('Subtitle gap must separate intervals')
+        # Source-derived upper bounds, not user-authored self-verification.
+        p['partition_end_ms']={turn['id']:(cmap[p['turns'][i+1]['cue_ids'][0]]['start_ms'] if i+1<len(p['turns']) else p['video_end_ms']) for i,turn in enumerate(p['turns'])}
+        return p
     if mode=='speaker' and p.get('mode')!='speaker_first_anchor':raise ValueError('Wrong grouping mode')
     if mode=='gaps' and p.get('mode') not in (None,'gaps'):raise ValueError('Wrong grouping mode')
     return p
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('source_snapshot');a.add_argument('plan');a.add_argument('output');a.add_argument('--mode',choices=['gaps','speaker'],required=True);args=a.parse_args()
     plan=validate_source(args.source_snapshot,args.plan,args.mode)
-    if args.mode=='speaker':from speaker_timing import export
+    if plan.get('mode')=='anchor_cue_start' or args.mode=='speaker':from speaker_timing import export
     else:from gesture_timing import export
     export(plan,args.output)
     print(json.dumps({'source_text_verified':True,'output':str(Path(args.output).resolve()),'actual_audio_sync_verified':False},ensure_ascii=False))

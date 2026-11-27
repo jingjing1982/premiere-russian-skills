@@ -1,0 +1,102 @@
+{
+  "release": "1.4.0",
+  "date": "2026-11-27",
+  "suites": [
+    {
+      "skill": "buddhist-ru-subtitles",
+      "tests": 13,
+      "passed": true,
+      "metadata_valid": true,
+      "offline_dependencies_ready": true
+    },
+    {
+      "skill": "heygen-bilingual-upload",
+      "tests": 25,
+      "passed": true,
+      "metadata_valid": true,
+      "offline_dependencies_ready": true
+    },
+    {
+      "skill": "premiere-cap-subtitle-gaps",
+      "tests": 14,
+      "passed": true,
+      "metadata_valid": true,
+      "offline_dependencies_ready": true
+    },
+    {
+      "skill": "premiere-lecture-track-sort",
+      "tests": 31,
+      "passed": true,
+      "metadata_valid": true,
+      "offline_dependencies_ready": true
+    },
+    {
+      "skill": "premiere-natural-pause-trim",
+      "tests": 21,
+      "passed": true,
+      "metadata_valid": true,
+      "offline_dependencies_ready": true
+    },
+    {
+      "skill": "premiere-ru-caption-layout",
+      "tests": 16,
+      "passed": true,
+      "metadata_valid": true,
+      "offline_dependencies_ready": true
+    },
+    {
+      "skill": "premiere-semantic-gesture-markers",
+      "tests": 33,
+      "passed": true,
+      "metadata_valid": true,
+      "offline_dependencies_ready": true
+    },
+    {
+      "skill": "premiere-speech-level-balance",
+      "tests": 2,
+      "passed": true,
+      "metadata_valid": true,
+      "offline_dependencies_ready": true
+    },
+    {
+      "skill": "ru-srt-merge-by-gaps",
+      "tests": 61,
+      "passed": true,
+      "metadata_valid": true,
+      "offline_dependencies_ready": true
+    },
+    {
+      "skill": "ru-srt-merge-by-speaker",
+      "tests": 61,
+      "passed": true,
+      "metadata_valid": true,
+      "offline_dependencies_ready": true
+    }
+  ],
+  "test_executions": 277,
+  "local_markdown_links_valid": true,
+  "selected_private_path_scan_passed": true,
+  "installation": {
+    "all_ten_verified": true,
+    "each_skill_individually_verified": true,
+    "documented_all_and_single_cli_verified": true,
+    "identical_install_skipped": true,
+    "custom_modification_preserved": true,
+    "temporary_installations_removed": true
+  },
+  "new_behavior": [
+    "anchor_cue_start_in_both_partition_modes",
+    "source_binding_and_partition_ceiling",
+    "unanchored_opening_and_no_overlap",
+    "per_video_original_sentence_reference_srt",
+    "unique_bilingual_content_range_selection",
+    "shorter_measured_pause_reference",
+    "event_marker_ledger_ranges_recovery",
+    "synthetic_audio_sample_count_and_no_overwrite"
+  ],
+  "real_premiere_operations_performed": false,
+  "cross_machine_premiere_validation": false,
+  "actual_audio_listening_performed": false,
+  "user_media_exported": false,
+  "heygen_uploaded": false
+}

@@ -1,13 +1,13 @@
 ---
 name: heygen-bilingual-upload
-description: 结合对应HeyGen导出Excel与最终俄中SRT分配speaker并生成CSV，保留全部正文和时间。 仅讨论或检查时不操作工程。
+description: 结合对应HeyGen导出Excel与最终俄中SRT分配speaker并生成CSV及按上传内容分部的原时间逐句SRT，保留全部正文和时间。 仅讨论或检查时不操作工程。
 ---
 
 # 生成HeyGen上传CSV
 
 ## 用户使用
 - **什么时候用：** 视频已上传HeyGen，已下载对应Excel，合并SRT已最终确认时。
-- **需要准备：** 每个视频对应的Excel和最终双语SRT；分部提供准确分界；忘记切点时可提供实际导出视频及可用导出记录。
+- **需要准备：** 每个视频对应的Excel、最终合并双语SRT、对应原始逐句双语SRT；分部提供准确分界；忘记切点时可提供实际导出视频及可用导出记录。
 - **一句调用：** `$heygen-bilingual-upload 用这些配套Excel和SRT生成上传CSV，speaker按Excel填写。`
 - **完成后检查：** 检查两种声音交接、分部偏移和异常清单；CSV不会自动上传。
 
@@ -27,3 +27,9 @@ description: 结合对应HeyGen导出Excel与最终俄中SRT分配speaker并生�
 ## 任务收尾
 
 开始与交付前遵循[任务目录、预览和收尾](references/task-lifecycle.md)。不重复创建备份、预览或依赖环境；不清理用户已有工程和素材。
+
+## 每份CSV必须配套原始逐句SRT
+
+先阅读operation.md中的两套时间和converter-usage.md中的companion_original_srt用法。一条合并SRT一行CSV；CSV分部按对应视频真实入点换算局部时间，首条可大于零。参考SRT按相同上传内容界限分成演讲1/演讲2等，每条原始编号、俄中正文和**原稿时间**保持，不扣视频偏移。不得把合并长句伪拆成原始逐句稿，也不交一份未分部总稿代替。
+
+源稿有未上传片头/片尾时，用户要求按上传内容选择允许使用--select-matching-content：仅选中俄两种语言均唯一匹配、边界落在整条原cue的连续内容范围，报告排除项；重译、重复歧义、句内边界或中间缺句拒绝猜测。分部用同一--parts-manifest和按顺序提供的--part-output，生成后另跑--verify-only。缺原始稿则先查来源或请用户补充，CSV可先交但必须说明逐句参考稿未完成。

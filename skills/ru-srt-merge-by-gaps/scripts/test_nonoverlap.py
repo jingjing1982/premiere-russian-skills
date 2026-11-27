@@ -64,11 +64,12 @@ class NonOverlapTests(unittest.TestCase):
         p['approved_anchor_shifts'][0].pop('authorization')
         with self.assertRaisesRegex(ValueError,'explicit recorded'):st.solve(p)
 
-    def test_unanchored_turn_backfills_end_instead_of_leaving_tail(self):
+    def test_unanchored_turn_prefers_speaker_opening_instead_of_end(self):
         p=fixture();r=st.solve(p)
-        self.assertEqual(r['groups'][0]['end_ms'],2000)
-        self.assertEqual(r['groups'][1]['end_ms'],4000)
-        self.assertGreater(r['groups'][0]['start_ms'],0)
+        self.assertEqual(r['groups'][0]['start_ms'],p['cues'][0]['start_ms'])
+        self.assertEqual(r['groups'][1]['start_ms'],p['cues'][1]['start_ms'])
+        self.assertLess(r['groups'][0]['end_ms'],2000)
+        self.assertLess(r['groups'][1]['end_ms'],4000)
 
     def test_same_turn_multiple_groups_pack_without_gap(self):
         p=fixture();p['turns']=[dict(id='t1',speaker='s1',cue_ids=[1,2])]
@@ -77,7 +78,7 @@ class NonOverlapTests(unittest.TestCase):
         p['speaker_review']['boundaries']=[]
         r=st.solve(p)
         self.assertEqual(r['groups'][0]['end_ms'],r['groups'][1]['start_ms'])
-        self.assertEqual(r['groups'][1]['end_ms'],4000)
+        self.assertEqual(r['groups'][0]['start_ms'],p['cues'][0]['start_ms'])
 
     def test_avoidable_gaps_blocked_but_one_fixed_seam_allowed(self):
         rows=[dict(row(1,0,1000),turn_id='t'),dict(row(2,2000,1000),turn_id='t')]
