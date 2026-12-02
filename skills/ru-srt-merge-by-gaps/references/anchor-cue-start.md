@@ -14,7 +14,7 @@ cue保留 `id,start_ms,end_ms,ru,zh` 及仅计数用的 `readings`。轮次证�
 
 - `source_markers`必须来自本次完整红点清单，无红点时提供空列表，不得预先漏掉无字幕的画面开端点。
 - 自动映射`[start,end)`；空白、公共边界、片头选后cue；末尾无后cue报错。
-- `ignored_markers:[{id,authorization}]`只用于真实用户授权。新模式不接受旧`anchors`或`approved_anchor_shifts`，不反算词位置。
+- `ignored_markers:[{id,authorization}]`只用于真实用户授权；下面的已核实鼓掌默认排除另记规则依据，不伪造用户确认。新模式不接受旧`anchors`或`approved_anchor_shifts`，不反算词位置。
 - 可选`groups:[{turn_id,cue_ids}]`必须覆盖全部原cue且选中cue位于组首；省略则工具先按固定边界再按90秒/句尾最少分组。自动结果仍需句意复核。
 - 规划时长向上舍入`grid_ms`，固定起点保持原整数毫秒值，不为网格取整移动。按实际帧率选网格；非整数毫秒帧率使用1ms SRT精度并说明，不能套50fps。
 - `forbidden_cut_after`与固定边界冲突则报告，不暗中破坏已审阅禁切边界。
@@ -41,3 +41,15 @@ cue保留 `id,start_ms,end_ms,ru,zh` 及仅计数用的 `readings`。轮次证�
 ## 用户版唯一交付入口
 
 默认使用 `merge_checked.py source.json plan.json 新输出目录 --mode gaps`。plan.mode=anchor_cue_start，partition_mode=subtitle_gaps。source_snapshot_sha256绑定独立提取来源，speaker_review绑定原cue及真实归属证据，video_end_ms必须核实。turns为本次不可跨越区间，转换器由下一条区间源起点导出各区间上界；最后区间以实际尾界为限。跨界或容量不足阻止导出，先报告而非伪造无冲突文件。max_duration_ms可显式覆盖90秒，extra_pause_ms仅支持0。旧词偏移算法保留用于旧记录测试，不是当前默认入口。
+
+## 鼓掌参考点
+
+默认 `applause_policy: "reference_only"`。完整源红点清单仍包括鼓掌，不能先从source_markers丢弃。只有经实际声音、画面和上下文核实的鼓掌才标为 `kind: "applause"`，并填写非空 `classification_evidence`（核查范围、来源和观察）；名称带“鼓掌”不能代替证据。未分类点照常映射，有歧义先报告。
+
+```json
+{"id":"reviewed-applause","time_ms":50000,"kind":"applause","classification_evidence":"本次实际回看和声音核查的来源与观察"}
+```
+
+工具将这类点记入 `marker_mapping`，状态ignored、reason=applause_reference_only，列明排除依据；既不要求后续cue，也不新增段首，不修改PR原标记。笑声、起立、鞠躬、合十、发言开场与画面开端不自动排除。其余忽略点仍须真实用户授权。
+
+用户当次明确要求对齐鼓掌时，设 `applause_policy: "align"`，并在 `applause_alignment_authorization` 记录原要求，再按与其他点相同的cue起点规则核验。没有后cue时仍报告映射问题；该开关不会自动实现“让前句结束对齐掌声”的特殊算法。默认排除和本次覆盖均保留在报告，不将旧工程确认套入新工程。

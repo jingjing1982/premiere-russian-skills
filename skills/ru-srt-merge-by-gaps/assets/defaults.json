@@ -6,5 +6,6 @@
   "max_duration_ms": 90000,
   "extra_pause_ms": 0,
   "mode": "anchor_cue_start",
-  "partition_mode": "subtitle_gaps"
+  "partition_mode": "subtitle_gaps",
+  "applause_policy": "reference_only"
 }

@@ -5,5 +5,7 @@
   "cap_seconds": 10,
   "head": "preserve",
   "internal": "half_each_side",
-  "tail": "keep_after_last_caption"
+  "tail": "keep_after_last_caption",
+  "delivery_previews": "keep_all_verified",
+  "open_delivery_previews": "all_if_resources_allow"
 }

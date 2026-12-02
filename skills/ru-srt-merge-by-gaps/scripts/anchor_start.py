@@ -19,6 +19,11 @@ def prepare(plan):
     ignored = {x['id']: x for x in p.get('ignored_markers', [])}
     require(len(ignored) == len(p.get('ignored_markers', [])), 'Duplicate ignored marker')
     require(set(ignored) <= {m['id'] for m in markers}, 'Ignored marker absent from source')
+    policy = p.get('applause_policy', 'reference_only')
+    require(policy in ('reference_only', 'align'), 'Unknown applause policy')
+    if policy == 'align':
+        require(isinstance(p.get('applause_alignment_authorization'), str) and p['applause_alignment_authorization'].strip(),
+                'Aligning applause requires explicit current-task authorization')
     mapping = []
     for m in markers:
         require(type(m['time_ms']) is int and m['time_ms'] >= 0, 'Bad marker time')
@@ -26,6 +31,15 @@ def prepare(plan):
             require(ignored[m['id']].get('authorization'), 'Ignoring a marker needs recorded user authorization')
             mapping.append(dict(m, status='ignored', authorization=ignored[m['id']]['authorization']))
             continue
+        if m.get('kind') == 'applause':
+            evidence = m.get('classification_evidence')
+            require(isinstance(evidence, str) and evidence.strip(),
+                    'Applause classification needs actual review evidence')
+            if policy == 'reference_only':
+                mapping.append(dict(m, status='ignored', reason='applause_reference_only',
+                    exclusion_basis='已核实鼓掌：默认仅作画面参考，不参与字幕分段或计时'))
+                continue
+            m = dict(m, applause_alignment_authorization=p['applause_alignment_authorization'])
         t = m['time_ms']
         containing = [c for c in cues if c['start_ms'] <= t < c['end_ms']]
         c = containing[0] if containing else next((c for c in cues if c['start_ms'] >= t), None)
@@ -147,9 +161,11 @@ def write_report(result, path):
         '', '|红点ID|红点时刻|原cue|固定起点|映射依据|', '|---|---|---|---|---|']
     for m in result['marker_mapping']:
         if m['status'] == 'ignored':
-            out.append(f"|{m['id']}|{fmt(m['time_ms'])}|忽略||{m['authorization']}|")
+            out.append(f"|{m['id']}|{fmt(m['time_ms'])}|忽略||{m.get('exclusion_basis', m.get('authorization', ''))} {m.get('classification_evidence', '')}|")
         else:
             out.append(f"|{m['id']}|{fmt(m['time_ms'])}|{m['cue_id']}|{fmt(m['fixed_start_ms'])}|{m['mapping_basis']}|")
+            if m.get('applause_alignment_authorization'):
+                out.append(f"\n本次鼓掌对齐要求：{m['applause_alignment_authorization']}。分类证据：{m['classification_evidence']}。\n")
             if m.get('approved_exception'):
                 x=m['approved_exception']
                 out.append(f"\n用户授权例外：cue {m['cue_id']} 原起点 {fmt(m['original_cue_start_ms'])} → {fmt(m['fixed_start_ms'])}；{x['authorization']}。\n")
